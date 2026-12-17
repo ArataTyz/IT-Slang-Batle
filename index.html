@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT-сленг → нормальна українська</title>
+  <meta name="claude:search" content="Міні-гра для вивчення IT-сленгу: гравець перекладає слова на кшталт «задеплоїти» чи «пофіксити» нормальною українською мовою. Є вікторина з чотирма варіантами та флеш-картки, рахунок, серії й рекорд. Оформлено як код-рев'ю: сленг — червоний рядок diff, переклад — зелений, на глибокому синьому тлі з жовтими акцентами.">
+  <meta name="description" content="Міні-гра: перекладай IT-сленг нормальною українською мовою.">
+  <meta name="theme-color" content="#161b46">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23161b46'/%3E%3Cpath d='M7 11h8' stroke='%23ff8a9a' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M17 21h8M21 17v8' stroke='%23ffd23f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Manrope:wght@400;500;600;700;800&family=Unbounded:wght@500;700;800&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <button class="brand" type="button" data-action="home" aria-label="На стартовий екран">
+      <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9"/><path d="M7 11h8" class="m-del"/><path d="M17 21h8M21 17v8" class="m-add"/></svg>
+      <span>Сленг-рев'ю</span>
+    </button>
+    <p class="top__best" id="topbarBest" hidden></p>
+  </header>
+
+  <main class="app" id="app">
+
+    <!-- ============ СТАРТ ============ -->
+    <section class="screen screen--start is-active" id="screen-start" aria-labelledby="startTitle">
+      <div class="intro">
+        <h1 class="intro__title" id="startTitle">IT-сленг → нормальна українська</h1>
+        <p class="intro__lead">
+          Айтівці «деплоять», «фіксять» і «апрувлять». Твоє завдання — провести рев'ю
+          й замінити кожне сленгове слово звичайним українським.
+        </p>
+
+        <figure class="diff diff--demo" aria-label="Приклад: сленг і переклад">
+          <figcaption class="diff__tab">
+            <span class="diff__file">мова.uk</span>
+            <span class="diff__stat"><b class="c-del">−1</b> <b class="c-add">+1</b></span>
+          </figcaption>
+          <div class="diff__body" id="demo">
+            <p class="ln ln--ctx"><i>12</i><code>  // на мітингу тімлід сказав:</code></p>
+            <p class="ln ln--del"><i>13</i><code id="demoDel">− треба пофіксити баг</code></p>
+            <p class="ln ln--add"><i>13</i><code id="demoAdd">+ треба виправити помилку</code></p>
+            <p class="ln ln--ctx"><i>14</i><code>  // і все стало зрозуміло</code></p>
+          </div>
+        </figure>
+        <p class="intro__meta" id="wordCount">Завантаження словника…</p>
+      </div>
+
+      <form class="setup" id="setupForm" novalidate>
+        <fieldset class="setup__group">
+          <legend>Які слова</legend>
+          <div class="seg" role="radiogroup">
+            <label><input type="radio" name="category" value="all" checked><span>Усі</span></label>
+            <label><input type="radio" name="category" value="іменник"><span>Іменники</span></label>
+            <label><input type="radio" name="category" value="дієслово"><span>Дієслова</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="setup__group">
+          <legend>Як грати</legend>
+          <div class="modes">
+            <label class="mode">
+              <input type="radio" name="mode" value="quiz" checked>
+              <span class="mode__body">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="6" width="30" height="6" rx="3" class="s-del"/><rect x="5" y="16" width="30" height="5" rx="2.5"/><rect x="5" y="24" width="30" height="5" rx="2.5" class="s-add"/><rect x="5" y="32" width="30" height="5" rx="2.5"/></svg>
+                <span class="mode__title">Вікторина</span>
+                <span class="mode__desc">Обери правильний переклад з чотирьох</span>
+              </span>
+            </label>
+            <label class="mode">
+              <input type="radio" name="mode" value="cards">
+              <span class="mode__body">
+                <svg viewBox="0 0 40 40" aria-hidden="true"><rect x="11" y="5" width="22" height="28" rx="4" transform="rotate(10 22 19)"/><rect x="7" y="8" width="22" height="28" rx="4" class="s-card"/><path d="M12 22h12" class="s-line"/></svg>
+                <span class="mode__title">Флеш-картки</span>
+                <span class="mode__desc">Перевертай картки й запам'ятовуй</span>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <button class="btn btn--main btn--lg" type="submit" id="startBtn" disabled>Почати рев'ю</button>
+        <p class="setup__keys">На клавіатурі: <kbd>1</kbd>–<kbd>4</kbd> — відповідь, <kbd>Enter</kbd> — далі, <kbd>Пробіл</kbd> — перевернути картку</p>
+      </form>
+    </section>
+
+    <!-- ============ ВІКТОРИНА ============ -->
+    <section class="screen" id="screen-quiz" aria-label="Вікторина">
+      <div class="bar">
+        <p class="bar__step">Правка <b id="qCounter">1/10</b></p>
+        <p class="bar__item">Рахунок <b id="qScore">0</b></p>
+        <p class="bar__item bar__item--streak" id="qStreakWrap">Серія <b id="qStreak">0</b></p>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="qProgress">
+        <div class="progress__fill" id="qProgressBar"></div>
+      </div>
+
+      <article class="review" id="questionCard">
+        <header class="review__head">
+          <span class="chip" id="qCategory">іменник</span>
+          <span class="review__ask">Чим замінити цей рядок?</span>
+        </header>
+        <p class="review__del"><span class="sign">−</span><span id="qWord">…</span></p>
+        <div class="hint-row">
+          <button class="btn btn--quiet btn--sm" type="button" id="hintBtn">Показати англійський оригінал</button>
+          <span class="hint" id="hintText" hidden></span>
+        </div>
+
+        <div class="options" id="options" role="group" aria-label="Варіанти перекладу"></div>
+      </article>
+
+      <p class="feedback" id="feedback" aria-live="polite"></p>
+
+      <div class="actions">
+        <button class="btn btn--quiet" type="button" data-action="home">Вийти</button>
+        <button class="btn btn--main" type="button" id="nextBtn" hidden>Далі</button>
+      </div>
+    </section>
+
+    <!-- ============ ФЛЕШ-КАРТКИ ============ -->
+    <section class="screen" id="screen-cards" aria-label="Флеш-картки">
+      <div class="bar">
+        <p class="bar__step">Вивчено <b id="cKnown">0/10</b></p>
+        <p class="bar__item">У колоді <b id="cLeft">10</b></p>
+        <p class="bar__item">Повторів <b id="cRepeats">0</b></p>
+      </div>
+      <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="cProgress">
+        <div class="progress__fill" id="cProgressBar"></div>
+      </div>
+
+      <div class="flip-wrap">
+        <button class="flip" type="button" id="flipCard" aria-label="Перевернути картку">
+          <span class="flip__inner">
+            <span class="flip__face flip__face--front">
+              <span class="chip" id="cCategory">іменник</span>
+              <span class="flip__word"><span class="sign">−</span><span id="cWord">…</span></span>
+              <span class="flip__tip">Натисни, щоб побачити переклад</span>
+            </span>
+            <span class="flip__face flip__face--back">
+              <span class="flip__label">Нормальною мовою</span>
+              <span class="flip__translation"><span class="sign">+</span><span id="cTranslation">…</span></span>
+              <span class="flip__origin" id="cOrigin"></span>
+            </span>
+          </span>
+        </button>
+      </div>
+
+      <div class="card-actions">
+        <button class="btn btn--del" type="button" id="repeatBtn">Повторити</button>
+        <button class="btn btn--quiet" type="button" id="skipBtn">Наступне</button>
+        <button class="btn btn--add" type="button" id="knowBtn">Знаю</button>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn--quiet" type="button" data-action="home">Вийти</button>
+        <button class="btn btn--quiet" type="button" id="finishCardsBtn">Завершити раунд</button>
+      </div>
+    </section>
+
+    <!-- ============ РЕЗУЛЬТАТИ ============ -->
+    <section class="screen" id="screen-results" aria-labelledby="resultTitle">
+      <div class="result">
+        <div class="result__score">
+          <div class="ring" id="rRing" style="--p:0">
+            <span class="ring__value" id="rPercent">0%</span>
+          </div>
+        </div>
+        <div class="result__text">
+          <p class="result__mode" id="rSubtitle"></p>
+          <h2 class="result__title" id="resultTitle">Рев'ю завершено</h2>
+          <p class="result__verdict" id="rEmoji"></p>
+          <dl class="result__stats">
+            <div><dt id="rScoreLabel">Балів</dt><dd id="rScore">0</dd></div>
+            <div><dt>Правильно</dt><dd id="rCorrect">0/0</dd></div>
+            <div><dt>Рекорд</dt><dd id="rBest">0</dd></div>
+          </dl>
+          <p class="result__record" id="rRecord" hidden>Новий рекорд!</p>
+        </div>
+      </div>
+
+      <section class="fixes" id="rMistakesCard">
+        <h3 class="fixes__title">Що варто повторити</h3>
+        <ul class="fixes__list" id="rMistakes"></ul>
+      </section>
+
+      <div class="actions actions--end">
+        <button class="btn btn--quiet" type="button" data-action="home">Змінити налаштування</button>
+        <button class="btn btn--main btn--lg" type="button" id="againBtn">Зіграти ще раз</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Більше IT-сленгу — у статті <a href="https://lse.ua/article/sleng-ajtivtsiv-anglijski-slova-yaki-povinen-znati-kozhen/" target="_blank" rel="noopener">LSE «Сленг айтівців»</a>. Шкільний проєкт з інформатики.</p>
+  </footer>
+
+  <!-- Словник підключено як JS, щоб гра працювала навіть при відкритті через file:// -->
+  <script src="data/words.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
